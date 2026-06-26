@@ -1,0 +1,63 @@
+Dossier examen - documentation
+===============================
+
+Objectif du dossier
+-------------------
+Le dossier `examen` contient une petite application Web PHP qui sert de site vitrine pour le restaurant "Wabi Sabi" et gère un système d'inscription/connexion clients.
+
+Structure principale
+--------------------
+- `config.php` : configuration de la base de données MySQL.
+- `index.php` : page d'accueil du site. Affiche le contenu HTML du restaurant et vérifie si l'utilisateur est connecté via `$_SESSION`.
+- `login.html` : formulaire de connexion client.
+- `register.html` : formulaire d'inscription client.
+- `login.php` : traitement du formulaire de connexion.
+- `register.php` : traitement du formulaire d'inscription.
+- `logout.php` : déconnexion de l'utilisateur.
+- `assets/` : ressources CSS, JS, images et bibliothèques nécessaires à l'interface.
+- `forms/` : contient d'autres formulaires et traitements séparés, non directement utilisés par le flux principal d'inscription/connexion.
+- `Readme.txt` : fichier d'origine du template Bootstrap utilisé.
+
+Flux principal de fonctionnement
+--------------------------------
+1. L'utilisateur accède à `login.html` pour se connecter ou à `register.html` pour créer un compte.
+2. Lors de l'inscription, le formulaire POST est envoyé vers `register.php`.
+   - `register.php` inclut `config.php` pour ouvrir une connexion MySQL.
+   - Il vérifie si l'email existe déjà dans la table `CLIENT`.
+   - Si l'email est libre, il stocke le nom, l'email, le téléphone et le mot de passe hashé (`password_hash`) dans la table `CLIENT`.
+   - En cas de succès, il affiche une page de message et redirige vers `login.html`.
+3. Lors de la connexion, le formulaire POST est envoyé vers `login.php`.
+   - `login.php` inclut `config.php` et démarre la session.
+   - Il recherche le client par email dans la table `CLIENT`.
+   - Si le client existe, il vérifie le mot de passe avec `password_verify`.
+   - Si l'authentification réussit, il remplit `$_SESSION` avec `client_id`, `client_nom` et `client_email`.
+   - Il affiche alors un message de succès et redirige vers `index.php`.
+4. Sur `index.php`, la navigation du haut affiche soit les liens `Connexion / Inscription`, soit le message "Bonjour, NOM" et le lien `Déconnexion` si la session est active.
+5. `logout.php` détruit la session et redirige l'utilisateur vers la page de connexion.
+
+Base de données
+---------------
+- Base attendue : `wabisabi`.
+- Tables principales utilisées :
+  - `CLIENT` avec au moins les colonnes `ID`, `NOM`, `MAIL`, `TELEPHONE`, `PASSWORD`.
+  - `patients` utilisée par le dossier `forms/` (via `inscription.php`) pour stocker des données de formulaire.
+
+Points techniques importants
+---------------------------
+- `config.php` utilise MySQLi avec `new mysqli($host, $user, $pass, $db)`.
+- L'affichage des erreurs PHP est activé dans `login.php`, `inscription.php` et `register.php`, ce qui facilite le débogage sur XAMPP.
+- Les pages de traitement utilisent une fonction commune `renderMessagePage(...)` pour afficher un message stylisé et rediriger automatiquement l'utilisateur.
+- Les pages HTML utilisent le template Bootstrap `Restaurantly` et des ressources locales dans `assets/`.
+
+Recommandations
+----------------
+- Vérifier que la base de données MySQL `wabisabi` existe et que la table `CLIENT` a les colonnes nécessaires.
+- Sécuriser `config.php` si l'application passe en environnement de production (`display_errors` devrait être désactivé).
+- Ajouter une validation côté front-end dans `login.html` et `register.html` si nécessaire.
+
+Navigation utilisateur
+----------------------
+- Accéder à `login.html` pour se connecter.
+- Accéder à `register.html` pour créer un compte.
+- Après connexion réussie, l'utilisateur est redirigé vers `index.php`.
+- Depuis `index.php`, le lien `Déconnexion` mène à `logout.php`.
